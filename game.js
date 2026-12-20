@@ -454,8 +454,8 @@ const mInv=new THREE.Matrix4(),mM=new THREE.Matrix4(),mP=V3(0,0,0),mC=V3(0,0,0),
 function ev(x,z,w,hy){const i=gidx(x,z);if(i<0)return;if(G.s[i]==0&&w!=0)G.seenN++;if(hy>G.h[i])G.h[i]=G.h[i]*.6+hy*.4;const v=clamp(G.s[i]+w,-4,8);G.s[i]=v;const so=(v>=2.5&&G.h[i]>=.5)?1:0;if(so!==G.solid[i]){G.solid[i]=so;G.dirty=true}}
 function mapStep(frame,dt){let pose;try{pose=frame.getViewerPose(R.xr.getReferenceSpace())}catch(_){return}if(!pose||!pose.views.length)return;const view=pose.views[0];let di;try{di=frame.getDepthInformation(view)}catch(_){return}if(!di)return;
  dV.proj.fromArray(view.projectionMatrix);dV.projInv.copy(dV.proj).invert();dV.world.fromArray(view.transform.matrix);dV.inv.copy(dV.world).invert();
- for(let j=0;j<DNY;j++)for(let i=0;i<DNX;i++){const u=(i+.5)/DNX,v=(j+.5)/DNY;let d=0;try{d=di.getDepthInMeters(u,v)}catch(_){d=0}if(!(d>.2&&d<8))d=0;const k=j*DNX+i;depthGrid[k]=d;if(d>0){dWorld(u,v,d,_a);occPos[k*3]=_a.x;occPos[k*3+1]=_a.y;occPos[k*3+2]=_a.z}}
- let ni=0;for(let j=0;j<DNY-1;j++)for(let i=0;i<DNX-1;i++){const a=j*DNX+i,b=a+1,c=a+DNX,e=c+1,da=depthGrid[a],db=depthGrid[b],dc=depthGrid[c],de=depthGrid[e];if(da>0&&db>0&&dc>0&&de>0){const mx=Math.max(da,db,dc,de),mn=Math.min(da,db,dc,de);if(mx-mn<.12*mx+.1){occIdx[ni++]=a;occIdx[ni++]=b;occIdx[ni++]=c;occIdx[ni++]=b;occIdx[ni++]=e;occIdx[ni++]=c}}}
+ for(let j=0;j<DNY;j++)for(let i=0;i<DNX;i++){const u=(i+.5)/DNX,v=(j+.5)/DNY;let d=0;try{d=di.getDepthInMeters(u,v)}catch(_){d=0}if(!(d>.2&&d<8))d=0;const k=j*DNX+i;depthGrid[k]=d;if(d>0){dWorld(u,v,d,_a);const ex=dV.world.elements,vx=ex[12]-_a.x,vy=ex[13]-_a.y,vz=ex[14]-_a.z,vl=Math.hypot(vx,vy,vz)||1;occPos[k*3]=_a.x+vx/vl*.12;occPos[k*3+1]=_a.y+vy/vl*.12;occPos[k*3+2]=_a.z+vz/vl*.12}}
+ let ni=0;for(let j=0;j<DNY-1;j++)for(let i=0;i<DNX-1;i++){const a=j*DNX+i,b=a+1,c=a+DNX,e=c+1,da=depthGrid[a],db=depthGrid[b],dc=depthGrid[c],de=depthGrid[e];if(da>0&&db>0&&dc>0&&de>0&&(occPos[a*3+1]>.35||occPos[b*3+1]>.35||occPos[c*3+1]>.35||occPos[e*3+1]>.35)){const mx=Math.max(da,db,dc,de),mn=Math.min(da,db,dc,de);if(mx-mn<.12*mx+.1){occIdx[ni++]=a;occIdx[ni++]=b;occIdx[ni++]=c;occIdx[ni++]=b;occIdx[ni++]=e;occIdx[ni++]=c}}}
  occGeoD.index.needsUpdate=true;occGeoD.attributes.position.needsUpdate=true;occGeoD.setDrawRange(0,ni);dV.ok=true;
  mInv.fromArray(view.projectionMatrix).invert();mM.fromArray(view.transform.matrix);mC.set(view.transform.position.x,view.transform.position.y,view.transform.position.z);
  const NX=22,NY=14;for(let a=0;a<NX;a++)for(let b=0;b<NY;b++){const u=(a+Math.random())/NX,v=(b+Math.random())/NY;let d;try{d=di.getDepthInMeters(u,v)}catch(_){return}if(!(d>.35&&d<5.5))continue;
@@ -473,13 +473,15 @@ function mpSend(m){const c=MPS.conn;if(c&&c.open!==false)try{c.send(m)}catch(_){
 function mpStatus(t){$('mpst').textContent=t}
 function mkRemote(name,col){if(MPS.remote){scene.remove(MPS.remote.root)}
  const root=new THREE.Group(),add=(m,o)=>{m.position.y=o;root.add(m);return m};
- const glass=op=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false});
- const body=add(new THREE.Mesh(new THREE.CapsuleGeometry(.27,.95,4,10),glass(.3)),.8),head=add(new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),glass(.6)),1.55);
+ const glass=op=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false});
+ const body=add(new THREE.Mesh(new THREE.CapsuleGeometry(.27,.95,4,10),glass(.55)),.8),head=add(new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),glass(.8)),1.55);
+ const hull=new THREE.Mesh(body.geometry,new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.BackSide,transparent:true,opacity:.9}));hull.scale.set(1.14,1.03,1.14);body.add(hull);
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,2.4,8),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.85}));beam.position.y=3.0;root.add(beam);const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.12),new THREE.MeshBasicMaterial({color:0xffffff}));gem.position.y=2.35;root.add(gem);
  add(new THREE.Mesh(new THREE.BoxGeometry(.5,.36,.3),new THREE.MeshBasicMaterial({color:col})),1.15);
  const ring=new THREE.Mesh(new THREE.RingGeometry(.5,.62,24),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.9,side:2}));ring.rotation.x=-Math.PI/2;add(ring,.03);
  const tc=document.createElement('canvas');tc.width=256;tc.height=64;const tx=tc.getContext('2d');tx.font='800 40px Segoe UI,sans-serif';tx.textAlign='center';tx.fillStyle='#'+col.toString(16).padStart(6,'0');tx.shadowColor='#000';tx.shadowBlur=8;tx.fillText(name,128,46);
- const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(tc),transparent:true}));tag.scale.set(1.5,.375,1);add(tag,2.05);
- const bc=document.createElement('canvas');bc.width=128;bc.height=16;const bar=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(bc),transparent:true}));bar.scale.set(.9,.11,1);add(bar,1.85);
+ const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(tc),transparent:true}));tag.scale.set(2.1,.52,1);add(tag,2.0);
+ const bc=document.createElement('canvas');bc.width=128;bc.height=16;const bar=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(bc),transparent:true}));bar.scale.set(1.1,.14,1);add(bar,1.78);
  root.visible=false;scene.add(root);
  return {isP:false,isRemote:true,name,col,root,body,head,bc,bar,lastHp:-1,pos:V3(),tp:V3(),yaw:0,ty:0,eye:1.6,hp:100,dead:false,tags:0,deaths:0,inv:0,streak:0,init:false}}
 function updRemote(r,dt){const k=1-Math.exp(-dt*12);r.pos.lerp(r.tp,k);let dy=r.ty-r.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));r.yaw+=dy*k;
