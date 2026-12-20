@@ -541,7 +541,6 @@ window.__g={scene,decals,WEAPONS,MPS,mpSimStart,startMP,netMsg,alignNow,G,findPa
 addEventListener('pointerdown',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.({navigationUI:'hide'}).then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>{})},{once:false});
 if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-// ================= auto update: reload when a newer build is published (never mid-match)
-let pendingReload=false,ver=null;
-async function chkVer(){try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;if(ver===null)ver=v;else if(v!==ver){pendingReload=true;if(state=='menu'||state=='end')location.reload()}}catch(_){}}
-setInterval(chkVer,15000);chkVer();
+// ================= auto update support: the page checks version.json itself (see index.html)
+window.__menu=()=>state=='menu'||state=='end';
+let pendingReload=false;
