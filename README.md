@@ -13,6 +13,7 @@ Real-room laser tag you play in your phone browser. No install. Two players, one
 - **Real AR in the browser.** Uses WebXR to draw the game over your camera view.
 - **Depth-based realism.** Uses the phone's depth sensor (ARCore depth) so real walls hide the other player, shots stop at real surfaces, and bullet marks land at the true distance.
 - **Two players, no server.** Host a room, share the 4-letter code, your friend joins. Phones connect directly (WebRTC). Damage is checked on both phones, so a shot behind a wall does not count.
+- **Grenades.** A frag grenade and a flashbang. They bounce off real walls, and a wall between you and the blast protects you. Blasts hurt the thrower too.
 - **Six weapons** with gloved hands: SMG, pistol, PDW, rifle, pump shotgun, sniper with a scope. Tap to fire, hold on automatic guns.
 - **Light and fast.** About 4 MB, no build step needed to play.
 
