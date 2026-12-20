@@ -49,12 +49,12 @@ function raySphere(o,d,c,r){const ox=o.x-c.x,oy=o.y-c.y,oz=o.z-c.z,b=ox*d.x+oy*d
 const los=(a,b)=>{const d=b.clone().sub(a),L=d.length();d.divideScalar(L);return segAABB(a,d,L)>=L-.01};
 // ================= assets
 const WEAPONS=[
- {n:'VECTOR SMG',f:'wpn_smg',len:.5,mag:30,rate:.085,dmg:11,auto:true,sp:.014,pel:1,rel:2.3,col:0x00f0ff,pos:[.115,-.125,-.54],ry:.10,desc:'Fast auto fire',wave:1,sfx:'smg',lhR:[0,-.06,.10],magR:[0,-.20,.02]},
- {n:'PISTOL',f:'wpn_pistol',len:.24,mag:12,rate:.2,dmg:24,auto:false,sp:.004,pel:1,rel:1.7,col:0x00f0ff,pos:[.085,-.105,-.42],ry:.06,desc:'Accurate, 12 rounds',wave:1,sfx:'pistol',lhR:[0,-.07,.04],magR:[0,-.16,.02]},
- {n:'P90 PDW',f:'wpn_pdw',len:.5,mag:40,rate:.07,dmg:9,auto:true,sp:.016,pel:1,rel:2.5,col:0x00f0ff,pos:[.10,-.09,-.50],ry:.08,desc:'Bullpup, 40 rounds',wave:1,sfx:'pdw',lhR:[0,.10,-.02],magR:[0,.14,0]},
- {n:'M4 RIFLE',f:'wpn_rifle',len:.6,mag:30,rate:.1,dmg:14,auto:true,sp:.010,pel:1,rel:2.6,col:0x00f0ff,pos:[.115,-.125,-.54],ry:.10,desc:'Accurate auto rifle',wave:1,sfx:'rifle',lhR:[0,-.10,.25],magR:[0,-.2,0]},
- {n:'PUMP SHOTGUN',f:'wpn_shotgun',len:.6,mag:8,rate:.8,dmg:12,auto:false,sp:.07,pel:7,rel:3.0,col:0xffa040,pos:[.11,-.12,-.52],ry:.08,desc:'Close range, 7 pellets',wave:1,sfx:'shotgun',pump:1,chD:.09,lhR:[0,-.08,.12],magR:[0,0,0]},
- {n:'SNIPER',f:'wpn_sniper',len:.7,mag:5,rate:1.1,dmg:90,auto:false,sp:0,pel:1,rel:3.0,col:0xb58cff,scope:true,pos:[.10,-.13,-.55],ry:.08,desc:'One shot, scoped',wave:1,sfx:'sniper',bolt:1,chD:.06,lhR:[0,-.05,.10],magR:[0,-.12,0]}];
+ {n:'VECTOR SMG',f:'wpn_smg',len:.5,mag:30,rate:.085,dmg:11,auto:true,sp:.014,pel:1,rel:2.3,col:0x00f0ff,pos:[.115,-.125,-.54],ry:.10,desc:'Fast auto fire',zoom:1.3,wave:1,sfx:'smg',lhR:[0,-.06,.10],magR:[0,-.20,.02]},
+ {n:'PISTOL',f:'wpn_pistol',len:.24,mag:12,rate:.2,dmg:24,auto:false,sp:.004,pel:1,rel:1.7,col:0x00f0ff,pos:[.085,-.105,-.42],ry:.06,desc:'Accurate, 12 rounds',zoom:1.2,wave:1,sfx:'pistol',lhR:[0,-.07,.04],magR:[0,-.16,.02]},
+ {n:'P90 PDW',f:'wpn_pdw',len:.5,mag:40,rate:.07,dmg:9,auto:true,sp:.016,pel:1,rel:2.5,col:0x00f0ff,pos:[.10,-.09,-.50],ry:.08,desc:'Bullpup, 40 rounds',zoom:1.3,wave:1,sfx:'pdw',lhR:[0,.10,-.02],magR:[0,.14,0]},
+ {n:'M4 RIFLE',f:'wpn_rifle',len:.6,mag:30,rate:.1,dmg:14,auto:true,sp:.010,pel:1,rel:2.6,col:0x00f0ff,pos:[.115,-.125,-.54],ry:.10,desc:'Accurate auto rifle',zoom:1.8,wave:1,sfx:'rifle',lhR:[0,-.10,.25],magR:[0,-.2,0]},
+ {n:'PUMP SHOTGUN',f:'wpn_shotgun',len:.6,mag:8,rate:.8,dmg:12,auto:false,sp:.07,pel:7,rel:3.0,col:0xffa040,pos:[.11,-.12,-.52],ry:.08,desc:'Close range, 7 pellets',zoom:1.15,wave:1,sfx:'shotgun',pump:1,chD:.09,lhR:[0,-.08,.12],magR:[0,0,0]},
+ {n:'SNIPER',f:'wpn_sniper',len:.7,mag:5,rate:1.1,dmg:90,auto:false,sp:0,pel:1,rel:3.0,col:0xb58cff,scope:true,pos:[.11,-.16,-.68],ry:.08,desc:'One shot, scoped',wave:1,sfx:'sniper',bolt:1,chD:.06,lhR:[0,-.05,.10],magR:[0,-.12,0]}];
 const models={};let robot=null,robotClips=[];
 
 // ---- surface detail: object-space noise adds wear, grain and a fine bump to the weapon materials
@@ -147,7 +147,9 @@ const vm=new THREE.Group();vscene.add(vm);let curModel=null;
 const mflash=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffffff,blending:THREE.AdditiveBlending,transparent:true,depthTest:false}));mflash.visible=false;mflash.renderOrder=5;
 function equip(i){if(nadeAnim)return;wi=i;save.w=i;persist();if(curModel)vm.remove(curModel);curModel=WEAPONS[i].model;curModel.rotation.set(0,WEAPONS[i].ry,0);vm.add(curModel);curModel.add(mflash);mflash.position.copy(WEAPONS[i].tip);mflash.position.z-=.02;adsK=0;swapT=.25;relT=0;ads=false;$('bAim').classList.remove('on');updHud()}
 const curW=()=>WEAPONS[wi];let adsK=0;
-function camDir(){return V3(0,0,-1).applyQuaternion(cam.quaternion)}
+const cRay=V3(0,0,-1);
+function updCenterRay(){if(AR==='xr'&&R.xr.isPresenting){try{const xc=R.xr.getCamera().cameras[0];if(xc&&xc.projectionMatrixInverse){cRay.set(0,0,-1).applyMatrix4(xc.projectionMatrixInverse);if(cRay.z<-1e-4){cRay.multiplyScalar(1/-cRay.z)}else cRay.set(0,0,-1)}}catch(_){cRay.set(0,0,-1)}}else cRay.set(0,0,-1)}
+function camDir(){return V3(cRay.x,cRay.y,cRay.z).normalize().applyQuaternion(cam.quaternion)}
 function castRay(o,d,max,ignore){let t=segAABB(o,d,max);if(d.y<-1e-4){const tf=-o.y/d.y;if(tf>0&&tf<t)t=tf}if(AR==='xr'){const td=depthRayT(o,d,max);if(td<t)t=td}let hit={t,bot:null,head:false};
  for(const e of (MPS.remote?[P,...bots,MPS.remote]:[P,...bots])){if(e===ignore||e.dead||(AR==='xr'&&!e.isP&&!e.isRemote&&e.vis===false))continue;const cx=e.pos.x,cz=e.pos.z,rm=e.isRemote;
   const th=raySphere(o,d,V3(cx,rm?e.eye-.05:(e.isP?1.62:1.5),cz),rm?.24:(e.isP?.26:.34));if(th>0&&th<hit.t){hit={t:th,bot:e,head:true};continue}
@@ -327,19 +329,19 @@ function animParts(w){const p=w.parts;if(!p)return;let rp=relT>0?1-relT/w.rel:0,
  if(w.pump&&cyc>0)for(const o of p.lh)o.position.z+=cd*cyc;
  for(const o of p.charge)o.position.set(o.userData.p0.x,o.userData.p0.y,o.userData.p0.z+cd*Math.max(ch,cyc))}
 function camUpdate(dt){
- const w=curW();if(AR!=='xr'){const tf=ads?(w.scope?20:52):72;fov+=(tf-fov)*Math.min(1,dt*12);cam.fov=fov;cam.updateProjectionMatrix()}
+ const w=curW();if(AR!=='xr'){const tf=ads?(w.scope?18:72/(w.zoom||1.25)):72;fov+=(tf-fov)*Math.min(1,dt*12);cam.fov=fov;cam.updateProjectionMatrix()}
  if(!AR)cam.position.set(P.pos.x,1.6+Math.sin(P.bob*2)*.025*Math.min(1,P.vel.length()/5)+(P.dead?-1:0),P.pos.z),cam.rotation.set(P.pitch,P.yaw,P.dead?.5:0);
  else if(AR==='lite'){cam.position.set(P.pos.x,1.5,P.pos.z);cam.quaternion.slerp(gQ,1-Math.exp(-dt*30))}
- const sc=AR!=='xr'&&w.scope&&ads&&fov<30;$('scope').style.display=sc?'block':'none';$('xh').style.display=sc||ads&&w.scope?'none':'block';
+ const sc=w.scope&&(AR==='xr'?adsK>.8:ads&&fov<30);$('scope').style.display=sc?'block':'none';$('scope').classList.toggle('xr',AR==='xr');$('xh').style.display=sc?'none':'block';$('xh').style.opacity=ads?.4:1;
  // viewmodel
- adsK+=((ads?1:0)-adsK)*Math.min(1,dt*14);const hip=V3(...w.pos),adsP=V3(-w.sight.x,-w.sight.y,-.27-w.sight.z);vm.position.copy(hip).lerp(adsP,adsK);curModel.rotation.y=w.ry*(1-adsK);
+ adsK+=((ads?1:0)-adsK)*Math.min(1,dt*14);const hip=V3(...w.pos),adsP=V3(-w.sight.x+cRay.x*.27,-w.sight.y+cRay.y*.27,-.27-w.sight.z);vm.position.copy(hip).lerp(adsP,adsK);curModel.rotation.y=w.ry*(1-adsK);
  vm.position.x+=Math.sin(P.bob)*.006;vm.position.y+=Math.abs(Math.cos(P.bob))*.006;vm.position.z+=kick*.045;
  vm.rotation.set(kick*.07,.03-lookDX*.0006,0);
  if(relT>0){const p=1-relT/w.rel;vm.position.y-=Math.sin(p*Math.PI)*.05;vm.rotation.z=Math.sin(p*Math.PI)*.18;vm.rotation.x-=Math.sin(p*Math.PI)*.12}
  animParts(w);if(nadeAnim)animNade(dt)
  if(swapT>0){swapT-=dt;vm.position.y-=Math.max(0,swapT/.25)*.4}
  kick=Math.max(0,kick-dt*9);muzzle=Math.max(0,muzzle-dt);mflash.visible=muzzle>0;if(mflash.visible){mflash.scale.setScalar(rnd(.16,.26));mflash.material.color.setHex(w.col);mflash.material.rotation=rnd(0,6)}
- lookDX*=.85;lookDY*=.85;vm.visible=!(AR!=='xr'&&w.scope&&ads&&fov<30)&&!P.dead}
+ lookDX*=.85;lookDY*=.85;vm.visible=!(w.scope&&(AR==='xr'?adsK>.8:ads&&fov<30))&&!P.dead}
 // ================= HUD
 function updHud(){const w=curW();$('hpBar').style.height=Math.max(0,P.hp)+'%';$('hpNum').textContent=Math.max(0,Math.round(P.hp));$('hpBar').style.background=P.hp>35?'':'linear-gradient(#ff7a8a,#ff2e4a)';
  $('ammoNum').textContent=relT>0?'--':ammo[wi];$('ammoBar').style.height=(relT>0?0:ammo[wi]/w.mag*100)+'%';$('wname').textContent=w.n;$('fcount').textContent=flashN;$('gcount').textContent=fragN}
@@ -402,7 +404,7 @@ function menuInfo(){$('rank').textContent=`RANK ${rankOf(save.xp)}   |   BEST ${
 // ================= main loop
 function frame(now,xrf){frameNo++;const dt=Math.min(.05,(now-last)/1000);last=now;
  if(MPS.conn)netTick(dt);
- if(AR){if(AR==='xr'&&R.xr.isPresenting)R.xr.updateCamera(cam);syncYaw();pollVis();if(AR==='xr'&&cpuDepth&&xrf&&state!='menu'&&state!='end')mapStep(xrf,dt);if(AR==='xr'&&xrf){let lost=false;try{const po=xrf.getViewerPose(R.xr.getReferenceSpace());lost=!po||po.emulatedPosition}catch(_){}$('tlost').style.display=lost?'block':'none'}else $('tlost').style.display='none'}
+ if(AR){if(AR==='xr'&&R.xr.isPresenting)R.xr.updateCamera(cam);updCenterRay();syncYaw();pollVis();if(AR==='xr'&&cpuDepth&&xrf&&state!='menu'&&state!='end')mapStep(xrf,dt);if(AR==='xr'&&xrf){let lost=false;try{const po=xrf.getViewerPose(R.xr.getReferenceSpace());lost=!po||po.emulatedPosition}catch(_){}$('tlost').style.display=lost?'block':'none'}else $('tlost').style.display='none'}
  if(state=='menu'||state=='end'){menuT+=dt*.15;cam.position.set(Math.cos(menuT)*26,9,Math.sin(menuT)*26);cam.lookAt(0,1.5,0);cam.fov=60;cam.updateProjectionMatrix();stepFx(dt);R.clear();R.render(scene,cam);return}
  if(state=='pause'){R.clear();R.render(scene,cam);return}
  if(state=='scan'){scanT+=dt;const pct=Math.min(100,Math.round(G.seenN/350*100));say('SCANNING ROOM '+pct+'%  -  LOOK AROUND SLOWLY','#00f0ff',.3);if((pct>=100&&scanT>4)||scanT>25){if(MPS.on)state='align';else{spawnAll();state='count';cd=3.6}}camUpdate(dt)}
@@ -472,20 +474,25 @@ const fromSd=a=>{const c=Math.cos(MPS.origin.yaw),sn=Math.sin(MPS.origin.yaw);re
 function mpSend(m){const c=MPS.conn;if(c&&c.open!==false)try{c.send(m)}catch(_){}}
 function mpStatus(t){$('mpst').textContent=t}
 function mkRemote(name,col){if(MPS.remote){scene.remove(MPS.remote.root)}
- const root=new THREE.Group(),add=(m,o)=>{m.position.y=o;root.add(m);return m};
+ const root=new THREE.Group(),ov=new THREE.Group(),add=(m,o,g)=>{m.position.y=o;(g||root).add(m);return m};
  const glass=op=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false});
- const body=add(new THREE.Mesh(new THREE.CapsuleGeometry(.27,.95,4,10),glass(.55)),.8),head=add(new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),glass(.8)),1.55);
- const hull=new THREE.Mesh(body.geometry,new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.BackSide,transparent:true,opacity:.9}));hull.scale.set(1.14,1.03,1.14);body.add(hull);
- const beam=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,2.4,8),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.85}));beam.position.y=3.0;root.add(beam);const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.12),new THREE.MeshBasicMaterial({color:0xffffff}));gem.position.y=2.35;root.add(gem);
+ const body=add(new THREE.Mesh(new THREE.CapsuleGeometry(.27,.95,10,24),glass(.55)),.8),head=add(new THREE.Mesh(new THREE.SphereGeometry(.17,20,16),glass(.8)),1.55);
+ const hull=new THREE.Mesh(body.geometry,new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.BackSide,transparent:true,opacity:.9}));hull.scale.set(1.12,1.03,1.12);body.add(hull);
  add(new THREE.Mesh(new THREE.BoxGeometry(.5,.36,.3),new THREE.MeshBasicMaterial({color:col})),1.15);
- const ring=new THREE.Mesh(new THREE.RingGeometry(.5,.62,24),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.9,side:2}));ring.rotation.x=-Math.PI/2;add(ring,.03);
+ // overlay pieces are drawn without depth test so depth noise cannot chop them; they are hidden when the friend is not in view
+ const on=m=>{m.depthTest=false;return m};
+ const ring=new THREE.Mesh(new THREE.RingGeometry(.5,.62,40),on(new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.9,side:2})));ring.rotation.x=-Math.PI/2;ring.renderOrder=20;add(ring,.03,ov);
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,2.4,8),on(new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.85})));beam.position.y=3.0;beam.renderOrder=20;ov.add(beam);
+ const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.12),on(new THREE.MeshBasicMaterial({color:0xffffff})));gem.position.y=2.35;gem.renderOrder=21;ov.add(gem);
  const tc=document.createElement('canvas');tc.width=256;tc.height=64;const tx=tc.getContext('2d');tx.font='800 40px Segoe UI,sans-serif';tx.textAlign='center';tx.fillStyle='#'+col.toString(16).padStart(6,'0');tx.shadowColor='#000';tx.shadowBlur=8;tx.fillText(name,128,46);
- const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(tc),transparent:true}));tag.scale.set(2.1,.52,1);add(tag,2.0);
- const bc=document.createElement('canvas');bc.width=128;bc.height=16;const bar=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(bc),transparent:true}));bar.scale.set(1.1,.14,1);add(bar,1.78);
- root.visible=false;scene.add(root);
- return {isP:false,isRemote:true,name,col,root,body,head,bc,bar,lastHp:-1,pos:V3(),tp:V3(),yaw:0,ty:0,eye:1.6,hp:100,dead:false,tags:0,deaths:0,inv:0,streak:0,init:false}}
+ const tag=new THREE.Sprite(on(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(tc),transparent:true})));tag.renderOrder=22;add(tag,2.0,ov);
+ const bc=document.createElement('canvas');bc.width=128;bc.height=16;const bar=new THREE.Sprite(on(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(bc),transparent:true})));bar.renderOrder=22;add(bar,1.78,ov);
+ root.add(ov);root.visible=false;scene.add(root);
+ return {isP:false,isRemote:true,name,col,root,ov,tag,bar,body,head,bc,lastHp:-1,pos:V3(),tp:V3(),yaw:0,ty:0,eye:1.6,hp:100,dead:false,tags:0,deaths:0,inv:0,streak:0,init:false,vis:true}}
 function updRemote(r,dt){const k=1-Math.exp(-dt*12);r.pos.lerp(r.tp,k);let dy=r.ty-r.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));r.yaw+=dy*k;
- r.root.visible=!r.dead&&(state=='play'||state=='count');r.root.position.set(r.pos.x,0,r.pos.z);const sc=r.eye/1.6;r.body.scale.y=sc;r.body.position.y=.8*sc;r.head.position.y=(r.eye-.05);
+ r.root.visible=!r.dead&&(state=='play'||state=='count');r.root.position.set(r.pos.x,0,r.pos.z);
+ {const ch=V3(r.pos.x,r.eye*.6,r.pos.z),dd=ch.clone().sub(cam.position),L=dd.length();let vis=true;if(L>.4){dd.divideScalar(L);if(segAABB(cam.position,dd,L)<L-.15)vis=false;if(vis&&AR==='xr'&&dV.ok&&depthRayT(cam.position,dd,L)<L-.35)vis=false}r.vis=vis;r.ov.visible=vis;const dist=clamp(L,1.3,14);r.tag.scale.set(.46*dist,.115*dist,1);r.bar.scale.set(.26*dist,.034*dist,1)}
+ const sc=r.eye/1.6;r.body.scale.y=sc;r.body.position.y=.8*sc;r.head.position.y=(r.eye-.05);
  if(Math.round(r.hp)!==r.lastHp){r.lastHp=Math.round(r.hp);const c=r.bc.getContext('2d');c.clearRect(0,0,128,16);c.fillStyle='#0008';c.fillRect(0,0,128,16);c.fillStyle=r.hp>35?'#3cff9a':'#ff3b5c';c.fillRect(2,2,124*Math.max(0,r.hp)/100,12);r.bar.material.map.needsUpdate=true}}
 function hitRemote(r,dm,head,o){const id=++MPS.hitId;MPS.pend[id]={head,t:performance.now(),pos:r.pos.clone()};mpSend({t:'hit',id,dmg:Math.round(dm),head:head?1:0,o:toS3(o)})}
 function hitMark(head){const hm=$('hm');hm.style.opacity=1;hm.style.borderColor=head?'#ffd84a':'#fff';setTimeout(()=>hm.style.opacity=0,120);tone(head?2600:1800,head?2000:1500,.05,'square',.07)}
@@ -576,7 +583,7 @@ menuInfo();
 let xrOK=false;(navigator.xr?.isSessionSupported?.('immersive-ar')||Promise.resolve(false)).then(ok=>{xrOK=!!ok;$('playAR').textContent=ok?'PLAY AR':'PLAY AR LITE';$('arnote').textContent=ok?'Real AR: your room is the arena. Hide behind real walls and peek out.':'Full AR needs Android Chrome with Google Play Services for AR. AR Lite uses camera + gyro (no wall hiding).'}).catch(()=>{});
 $('playAR').onclick=()=>startAR(xrOK&&!/lite/.test(location.search)?'xr':'lite');
 loadAssets().then(()=>{buildCards();$('load').style.display='none';R.setAnimationLoop(frame)}).catch(e=>{$('load').textContent='Load error: '+e.message;console.error(e)});
-window.__g={explode,get flashFx(){return flashFx},set flashFx(v){flashFx=v},scene,decals,WEAPONS,MPS,mpSimStart,startMP,netMsg,alignNow,G,findPath,set tl(v){timeLeft=v},P,bots,get state(){return state},startMatch,fire,equip,cam,AABB};
+window.__g={sightNDC:()=>{vm.updateMatrixWorld(true);const p=curW().sight.clone();curModel.localToWorld(p);p.project(vcam);return [+p.x.toFixed(3),+p.y.toFixed(3)]},explode,get flashFx(){return flashFx},set flashFx(v){flashFx=v},scene,decals,WEAPONS,MPS,mpSimStart,startMP,netMsg,alignNow,G,findPath,set tl(v){timeLeft=v},P,bots,get state(){return state},startMatch,fire,equip,cam,AABB};
 addEventListener('pointerdown',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.({navigationUI:'hide'}).then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>{})},{once:false});
 if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
