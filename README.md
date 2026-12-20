@@ -1,5 +1,7 @@
 # Photon Wars AR
 
+**Created by [Anas Nafees](https://www.linkedin.com/in/anas-nafees/)** ([LinkedIn](https://www.linkedin.com/in/anas-nafees/) | [GitHub](https://github.com/AnasNafees1802))
+
 Real-room laser tag you play in your phone browser. No install. Two players, one room, real walls that block shots.
 
 **Play:** https://anasnafees1802.github.io/photon-wars-ar/ (open it on an Android phone in Chrome)
@@ -50,7 +52,7 @@ WebXR needs HTTPS on a phone, so use a tunnel or GitHub Pages for phone tests.
 
 ## Credits
 
-- Created by **Anas Nafees** ([@AnasNafees1802](https://github.com/AnasNafees1802)).
+- Created by **Anas Nafees**: [LinkedIn](https://www.linkedin.com/in/anas-nafees/) | [GitHub @AnasNafees1802](https://github.com/AnasNafees1802).
 - [three.js](https://threejs.org) (MIT).
 - [PeerJS](https://peerjs.com) (MIT).
 - Weapon models built with [Sculta](https://github.com/wrong-nebula/sculta) (GPL-3.0-or-later), a headless 3D modeling engine for AI agents. The model scripts are in `assets/src`.
