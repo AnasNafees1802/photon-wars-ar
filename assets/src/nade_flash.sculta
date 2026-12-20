@@ -1,0 +1,23 @@
+units("m")
+# Flashbang, gray-green canister with black caps. Origin = centre of the body. Z up, +Y forward.
+g_body = cyl(0.026, 0.092, axis=z, segs=28) | bevel(all, 0.003) | cut(cyl(0.004, 0.030, axis=x), at=[(0, -0.016, -0.03),(0, -0.016, -0.01),(0, -0.016, 0.01),(0, -0.016, 0.03),(0, 0.016, -0.03),(0, 0.016, -0.01),(0, 0.016, 0.01),(0, 0.016, 0.03)]) | mat("flashbody", color=(0.24,0.27,0.22), metallic=0.35, roughness=0.55)
+g_band = cyl(0.0268, 0.010, axis=z, segs=28) | move(0, 0, 0.000) | mat("white", color=(0.85,0.85,0.8), metallic=0.0, roughness=0.6)
+g_cap_top = cyl(0.0272, 0.026, axis=z, segs=28) | bevel(all, 0.003) | move(0, 0, 0.056) | mat("blackcap", color=(0.04,0.04,0.045), metallic=0.4, roughness=0.5)
+g_cap_bot = cyl(0.0272, 0.020, axis=z, segs=28) | bevel(all, 0.003) | move(0, 0, -0.054) | mat("blackcap", color=(0.04,0.04,0.045), metallic=0.4, roughness=0.5)
+g_fuse = cyl(0.0095, 0.014, axis=z) | move(0, 0, 0.076) | mat("steel", color=(0.55,0.56,0.58), metallic=1.0, roughness=0.28)
+g_spoon = box(0.010, 0.006, 0.100) | bevel(all, 0.002) | move(0.0305, 0, 0.012) | mat("steel", color=(0.55,0.56,0.58), metallic=1.0, roughness=0.28)
+g_spoon_top = box(0.032, 0.006, 0.010) | bevel(all, 0.002) | move(0.018, 0, 0.066) | mat("steel", color=(0.55,0.56,0.58), metallic=1.0, roughness=0.28)
+pin_pin = cyl(0.0016, 0.032, axis=y) | move(0, 0.0, 0.068) | mat("steel", color=(0.55,0.56,0.58), metallic=1.0, roughness=0.28)
+pin_ring = torus(0.0105, 0.0016, segs=24, rings=10) | rot(90, 0, 0) | move(0, 0.021, 0.068) | mat("steel", color=(0.55,0.56,0.58), metallic=1.0, roughness=0.28)
+
+# ---- right hand gripping the grenade from behind, thumb on the lever
+rh_palm = box(0.058, 0.040, 0.034) | bevel(all, 0.010, segs=2) | move(0.004, -0.040, -0.012) | mat("glove", color=(0.045,0.045,0.05), metallic=0.0, roughness=0.92)
+rh_back = box(0.060, 0.030, 0.050) | bevel(all, 0.010, segs=2) | move(0.010, -0.070, 0.004) | mat("glovepad", color=(0.12,0.12,0.13), metallic=0.0, roughness=0.8)
+rh_f1 = box(0.050, 0.017, 0.019) | bevel(all, 0.007, segs=2) | move(-0.004, 0.032, 0.034) | mat("glove", color=(0.045,0.045,0.05), metallic=0.0, roughness=0.92)
+rh_f2 = box(0.050, 0.017, 0.019) | bevel(all, 0.007, segs=2) | move(-0.004, 0.036, 0.005) | mat("glove", color=(0.045,0.045,0.05), metallic=0.0, roughness=0.92)
+rh_f3 = box(0.048, 0.017, 0.019) | bevel(all, 0.007, segs=2) | move(-0.004, 0.034, -0.014) | mat("glove", color=(0.045,0.045,0.05), metallic=0.0, roughness=0.92)
+rh_f4 = box(0.044, 0.016, 0.018) | bevel(all, 0.007, segs=2) | move(-0.004, 0.030, -0.032) | mat("glove", color=(0.045,0.045,0.05), metallic=0.0, roughness=0.92)
+rh_knuckles = box(0.050, 0.016, 0.044) | bevel(all, 0.006, segs=2) | move(0.012, -0.050, 0.030) | mat("glovepad", color=(0.12,0.12,0.13), metallic=0.0, roughness=0.8)
+rh_thumb = box(0.016, 0.052, 0.018) | bevel(all, 0.007, segs=2) | rot(0, 0, 0) | move(0.034, 0.004, 0.052) | mat("glove", color=(0.045,0.045,0.05), metallic=0.0, roughness=0.92)
+rh_cuff = tube([(0.030,-0.092,-0.020),(0.050,-0.130,-0.050)], r=0.040) | mat("glovepad", color=(0.12,0.12,0.13), metallic=0.0, roughness=0.8)
+rh_sleeve = tube([(0.050,-0.130,-0.050),(0.150,-0.390,-0.250)], r=0.047) | mat("sleeve", color=(0.09,0.11,0.09), metallic=0.0, roughness=0.95)
