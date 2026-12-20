@@ -12,7 +12,7 @@ const tone=(f0,f1,d,t='square',v=.15)=>{if(!ac||save.mute)return;const o=ac.crea
 let nbuf;const noise=(d,v,fq)=>{if(!ac||save.mute)return;if(!nbuf){nbuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const a=nbuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const s=ac.createBufferSource(),f=ac.createBiquadFilter(),n=ac.createGain(),T=ac.currentTime;s.buffer=nbuf;f.type='lowpass';f.frequency.value=fq;n.gain.setValueAtTime(v,T);n.gain.exponentialRampToValueAtTime(.001,T+d);s.connect(f).connect(n).connect(ac.destination);s.start();s.stop(T+d)};
 const vib=p=>navigator.vibrate&&navigator.vibrate(p);
 // ================= renderer / scenes
-const cvs=$('gl'),R=new THREE.WebGLRenderer({canvas:cvs,antialias:true,alpha:true,powerPreference:'high-performance'});R.setClearColor(0x000000,0);
+const vid=$('v'),cvs=$('gl'),R=new THREE.WebGLRenderer({canvas:cvs,antialias:true,alpha:true,powerPreference:'high-performance'});R.setClearColor(0x000000,0);
 R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));R.autoClear=false;
 const MPS={on:false,role:null,code:'',peer:null,conn:null,sim:null,remote:null,connected:false,aligned:false,rAligned:false,goSent:false,origin:{x:0,z:0,yaw:0},pend:{},hitId:0,sendT:0};
 const toS=(x,z)=>{const dx=x-MPS.origin.x,dz=z-MPS.origin.z,c=Math.cos(MPS.origin.yaw),s=Math.sin(MPS.origin.yaw);return [dx*c-dz*s,dx*s+dz*c]};
@@ -509,11 +509,12 @@ function enterWorld(kind){AR=kind;arenaG.visible=false;scene.background=null;sce
 function leaveWorld(){AR=null;probesOn=false;cpuDepth=false;occM.visible=occV.visible=false;occMesh.visible=false;dV.ok=false;G.ready=false;arenaG.visible=true;scene.background=skyTex;scene.fog=fogObj;if(savedAABB){AABB.push(...savedAABB);savedAABB=null}BOUND=22;$('ui').classList.remove('ar');setVm('vscene');cam.position.set(0,5,0);cam.quaternion.identity();
  vid.style.display='none';if(vid.srcObject){vid.srcObject.getTracks().forEach(t=>t.stop());vid.srcObject=null}gOff=null;for(const b of bots)b.vis=true}
 function onXREnd(){xrSession=null;MPS.on=false;R.xr.enabled=false;leaveWorld();if(state=='play'||state=='count'||state=='pause')setState('menu')}
+function armsg(t,fail){$('msg').textContent=t;mpStatus(t);if(fail){MPS.on=false;if(state=='menu'){show('menu',false);show('mp',true);mpUi()}}}
 async function startAR(kind){initAudio();$('msg').textContent='';
  if(kind=='xr'){let sess,floor=true;const opt={optionalFeatures:['dom-overlay','depth-sensing'],domOverlay:{root:$('ui')},depthSensing:{usagePreference:['cpu-optimized','gpu-optimized'],dataFormatPreference:['luminance-alpha','float32']}};
-  try{sess=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['local-floor'],...opt})}catch(e1){try{floor=false;sess=await navigator.xr.requestSession('immersive-ar',opt)}catch(e2){$('msg').textContent='Full AR unavailable ('+(e2.message||e2)+'). Starting AR Lite...';return startAR('lite')}}
+  try{sess=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['local-floor'],...opt})}catch(e1){try{floor=false;sess=await navigator.xr.requestSession('immersive-ar',opt)}catch(e2){armsg('Full AR unavailable ('+(e2.message||e2)+'). Starting AR Lite...');return startAR('lite')}}
   R.xr.enabled=true;R.xr.setReferenceSpaceType(floor?'local-floor':'local');R.xr.setFramebufferScaleFactor(.85);
-  try{await R.xr.setSession(sess)}catch(e){$('msg').textContent='AR error: '+e.message+'. Starting AR Lite...';try{sess.end()}catch(_){}R.xr.enabled=false;return startAR('lite')}
+  try{await R.xr.setSession(sess)}catch(e){armsg('AR error: '+e.message+'. Starting AR Lite...');try{sess.end()}catch(_){}R.xr.enabled=false;return startAR('lite')}
   if(!floor){const rs=R.xr.getReferenceSpace();R.xr.setReferenceSpace(rs.getOffsetReferenceSpace(new XRRigidTransform({x:0,y:-1.45,z:0})))}
   xrSession=sess;sess.addEventListener('end',onXREnd);enterWorld('xr');
   const dOK=!!(sess.enabledFeatures&&sess.enabledFeatures.includes('depth-sensing'));cpuDepth=dOK&&sess.depthUsage=='cpu-optimized';probesOn=dOK&&sess.depthUsage=='gpu-optimized';
@@ -521,7 +522,7 @@ async function startAR(kind){initAudio();$('msg').textContent='';
   startMatch();if(!dOK)say('NO DEPTH SENSOR: ENEMIES CAN NOT USE YOUR WALLS','#ffd84a',3);return}
  // AR lite: camera + gyro
  try{if(DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(_){}
- try{vid.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});vid.style.display='block';vid.play?.()}catch(e){$('msg').textContent='Camera error: '+(e.name||'')+' '+(e.message||'')+'. Allow camera for this site.';return}
+ try{vid.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});vid.style.display='block';vid.play?.()}catch(e){armsg('Camera error: '+(e.name||'')+' '+(e.message||'')+'. Allow camera for this site and try again.',true);return}
  addEventListener('deviceorientation',onGyro);enterWorld('lite');startMatch()}
 // ================= boot
 function buildCards(){const t=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});t.setSize(256,112,false);
