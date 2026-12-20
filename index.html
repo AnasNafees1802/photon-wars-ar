@@ -56,7 +56,7 @@ h1 b{color:#00f0ff}
 .card b{display:block;color:#fff;font-size:12px;margin:3px 0}
 .row{display:flex;gap:18px;align-items:center;font-size:13px;color:#9fc9ff}
 table{border-collapse:collapse;font-size:15px;min-width:300px}td,th{padding:5px 12px;text-align:left}tr.me{color:#ffd84a;font-weight:800}th{color:#6f93d6;font-size:12px}
-#rot{position:fixed;inset:0;background:#050a1e;z-index:99;display:none;align-items:center;justify-content:center;font-size:22px;font-weight:800;text-align:center;padding:30px}
+@media (max-height:520px){.ov{gap:7px;padding:8px}h1{font-size:26px}.btn{padding:9px 24px;font-size:14px}#mpcode{font-size:34px!important}.card{width:104px;padding:5px}.card canvas{height:40px}#mp #mpst{font-size:12px}}#rot{position:fixed;inset:0;background:#050a1e;z-index:99;display:none;align-items:center;justify-content:center;font-size:22px;font-weight:800;text-align:center;padding:30px}
 @media (orientation:portrait){#rot{display:flex}}
 #load{position:fixed;inset:0;background:#050a1e;z-index:50;display:flex;align-items:center;justify-content:center;font-size:18px;letter-spacing:3px}
 </style></head><body>
@@ -85,7 +85,7 @@ table{border-collapse:collapse;font-size:15px;min-width:300px}td,th{padding:5px 
 <div class="ov" id="mp"><h1>PLAY WITH A FRIEND</h1><div id="mpst" style="color:#9fc9ff;font-size:14px;max-width:420px">Host a room and share the code, or join with your friend's code.</div><div id="mpcode" style="font-size:54px;font-weight:900;letter-spacing:10px;color:#ffd84a"></div>
 <div class="row"><button class="btn" id="mpHost">HOST A ROOM</button><input id="mpIn" maxlength="4" placeholder="CODE" style="width:110px;font:800 22px system-ui;text-align:center;text-transform:uppercase;border-radius:10px;border:2px solid #25407f;background:#0d1b46;color:#fff;padding:10px"><button class="btn" id="mpJoin">JOIN</button></div>
 <div id="mpstart" style="display:none;gap:12px;flex-wrap:wrap;justify-content:center"><button class="btn" id="mpAR">START AR</button><button class="btn alt" id="mpArena">START IN ARENA (testing)</button></div>
-<button class="btn alt" id="mpSim">SOLO TEST: SIMULATED FRIEND</button><button class="btn alt" id="mpBack">BACK</button></div>
+<button class="btn alt" id="mpSim">PRACTICE ALONE (SIMULATED FRIEND)</button><button class="btn alt" id="mpBack">BACK</button></div>
 <div class="ov" id="end"><h1 id="endT">MATCH OVER</h1><table id="board"></table><div id="xp" style="color:#ffd84a;font-weight:800"></div><div style="display:flex;gap:12px"><button class="btn" id="again">PLAY AGAIN</button><button class="btn alt" id="share">SHARE</button><button class="btn alt" id="home">MENU</button></div></div>
 <div id="rot">Rotate your phone to landscape</div>
 <div id="load">LOADING ARENA...</div><script>setTimeout(function(){var l=document.getElementById("load");if(l&&l.style.display!="none")l.textContent="Still loading... slow connection. Keep this page open."},15000)</script>

@@ -478,7 +478,7 @@ function mpHost(){mpClose();MPS.role='host';const code=Array.from({length:4},()=
  const p=new Peer('neonarena-'+code);MPS.peer=p;p.on('open',()=>{$('mpcode').textContent=code;mpStatus('Tell your friend this code. Waiting...')});p.on('connection',mpConn);p.on('error',e=>mpStatus('Network error: '+e.type))}
 function mpJoin(code){code=code.trim().toUpperCase();if(code.length!=4){mpStatus('Enter the 4 letter code');return}mpClose();MPS.role='guest';mpStatus('Connecting...');const p=new Peer();MPS.peer=p;
  p.on('open',()=>mpConn(p.connect('neonarena-'+code,{reliable:true})));p.on('error',e=>mpStatus(e.type=='peer-unavailable'?'No room with that code.':'Network error: '+e.type))}
-function mpUi(){$('mpstart').style.display=MPS.connected?'flex':'none'}
+function mpUi(){$('mpstart').style.display=MPS.connected?'flex':'none';if(MPS.connected)setTimeout(()=>$('mpstart').scrollIntoView({block:'center'}),50)}
 function startMP(kind){MPS.on=true;MPS.hitId=0;MPS.pend={};show('mp',false);if(kind=='ar')startAR(xrOK&&!/lite/.test(location.search)?'xr':'lite');else startMatch()}
 // simulated partner for solo testing (speaks the same messages as a real friend)
 function mpSimStart(){mpSimStop();MPS.role='host';const s=MPS.sim={x:0,z:-4,hp:100,dead:false,t:0,fireT:2,id:0,rt:0,tags:0,deaths:0,me:[0,1.6,0]};
@@ -493,7 +493,7 @@ function simTick(){const s=MPS.sim;if(!s)return;s.t+=.066;s.x=Math.sin(s.t*.35)*
  if(state=='play'&&!s.dead){s.fireT-=.066;if(s.fireT<=0){s.fireT=rnd(.8,1.5);const o=[s.x,1.6,s.z];netMsg({t:'shot',o,d:[s.me[0]-s.x,s.me[1]-1.6,s.me[2]-s.z],w:0});if(Math.random()<.65)netMsg({t:'hit',id:++s.id,dmg:9,head:0,o})}}}
 $('mpBtn').onclick=()=>{show('menu',false);show('mp',true);mpUi()};
 $('mpBack').onclick=()=>{mpClose();show('mp',false);show('menu',true)};
-$('mpHost').onclick=mpHost;$('mpJoin').onclick=()=>mpJoin($('mpIn').value);$('mpSim').onclick=mpSimStart;
+$('mpHost').onclick=mpHost;$('mpJoin').onclick=()=>mpJoin($('mpIn').value);$('mpSim').onclick=()=>{mpSimStart();startMP('ar')};
 $('mpAR').onclick=()=>startMP('ar');$('mpArena').onclick=()=>startMP('arena');
 $b('bAlign',alignNow);
 // ================= AR modes

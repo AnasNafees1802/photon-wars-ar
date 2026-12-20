@@ -24,7 +24,7 @@ Real-room laser tag you play in your phone browser. No install. Two players, one
 4. Stand next to each other facing the same wall and tap **ALIGN NOW**.
 5. Walk apart and play. Hide behind real walls and peek out to shoot.
 
-No second phone? Use **SOLO TEST: SIMULATED FRIEND** in the friend menu.
+No second phone? Use **PRACTICE ALONE (SIMULATED FRIEND)** in the friend menu.
 
 ## Requirements
 
