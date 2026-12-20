@@ -2,7 +2,7 @@
 
 **Created by [Anas Nafees](https://www.linkedin.com/in/anas-nafees/)** ([LinkedIn](https://www.linkedin.com/in/anas-nafees/) | [GitHub](https://github.com/AnasNafees1802))
 
-Real-room laser tag you play in your phone browser. No install. Two players, one room, real walls that block shots.
+Real-room laser tag you play in your phone browser. No install. Up to 8 players in one room, real walls that block shots.
 
 **Play:** https://anasnafees1802.github.io/photon-wars-ar/ (open it on an Android phone in Chrome)
 
@@ -12,17 +12,17 @@ Real-room laser tag you play in your phone browser. No install. Two players, one
 
 - **Real AR in the browser.** Uses WebXR to draw the game over your camera view.
 - **Depth-based realism.** Uses the phone's depth sensor (ARCore depth) so real walls hide the other player, shots stop at real surfaces, and bullet marks land at the true distance.
-- **Two players, no server.** Host a room, share the 4-letter code, your friend joins. Phones connect directly (WebRTC). Damage is checked on both phones, so a shot behind a wall does not count.
+- **Up to 8 players, no server.** Host a room, share the 4-letter code, friends join. The host's phone relays messages between players (WebRTC). Damage is checked on the victim's phone, so a shot behind a wall does not count. Each player has a name, color, score and kill feed entry.
 - **Grenades.** A frag grenade and a flashbang. They bounce off real walls, and a wall between you and the blast protects you. Blasts hurt the thrower too.
 - **Six weapons** with gloved hands: SMG, pistol, PDW, rifle, pump shotgun, sniper with a scope. Tap to fire, hold on automatic guns.
 - **Light and fast.** About 4 MB, no build step needed to play.
 
 ## How to play
 
-1. One player taps **PLAY WITH A FRIEND**, then **HOST A ROOM**.
-2. The other player enters the 4-letter code and taps **JOIN**.
-3. Both tap **START AR** and allow camera access.
-4. Stand next to each other facing the same wall and tap **ALIGN NOW**.
+1. Everyone types a name. One player taps **PLAY WITH A FRIEND**, then **HOST A ROOM**.
+2. Everyone else enters the 4-letter code and taps **JOIN** (up to 8 players).
+3. All players tap **START AR** and allow camera access.
+4. Stand together at the same spot facing the same wall and everyone taps **ALIGN NOW**. The match starts when all are ready.
 5. Walk apart and play. Hide behind real walls and peek out to shoot.
 
 No second phone? Use **PRACTICE ALONE (SIMULATED FRIEND)** in the friend menu.
@@ -48,7 +48,7 @@ WebXR needs HTTPS on a phone, so use a tunnel or GitHub Pages for phone tests.
 |---|---|
 | Rendering | three.js, a small viewmodel scene for the weapon |
 | Depth | WebXR depth sensing (cpu-optimized). A per-frame depth grid feeds ray casts, a wall occlusion mesh and bullet marks |
-| Multiplayer | PeerJS data channels, shooter reports a hit, victim validates (distance, walls, invulnerability) |
+| Multiplayer | PeerJS data channels in a star (host relays), shooter reports a hit, victim validates (distance, walls, invulnerability) |
 | Weapons | Modelled with Sculta scripts in `assets/src`, exported to GLB |
 
 ## Credits
