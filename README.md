@@ -48,14 +48,14 @@ WebXR needs HTTPS on a phone, so use a tunnel or GitHub Pages for phone tests.
 |---|---|
 | Rendering | three.js, a small viewmodel scene for the weapon |
 | Depth | WebXR depth sensing (cpu-optimized). A per-frame depth grid feeds ray casts, a wall occlusion mesh and bullet marks |
-| Multiplayer | PeerJS data channels in a star (host relays), shooter reports a hit, victim validates (distance, walls, invulnerability) |
+| Multiplayer | PeerJS data channels in a star (host relays). If a direct link fails, players connect through a free public MQTT relay instead, shooter reports a hit, victim validates (distance, walls, invulnerability) |
 | Weapons | Modelled with Sculta scripts in `assets/src`, exported to GLB |
 
 ## Credits
 
 - Created by **Anas Nafees**: [LinkedIn](https://www.linkedin.com/in/anas-nafees/) | [GitHub @AnasNafees1802](https://github.com/AnasNafees1802).
 - [three.js](https://threejs.org) (MIT).
-- [PeerJS](https://peerjs.com) (MIT).
+- [PeerJS](https://peerjs.com) (MIT) and [MQTT.js](https://github.com/mqttjs/MQTT.js) (MIT).
 - Weapon models built with [Sculta](https://github.com/wrong-nebula/sculta) (GPL-3.0-or-later), a headless 3D modeling engine for AI agents. The model scripts are in `assets/src`.
 - Built with the help of Claude (Anthropic).
 - Inspired by Light Wars AR.

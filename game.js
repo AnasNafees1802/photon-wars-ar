@@ -14,7 +14,7 @@ const vib=p=>navigator.vibrate&&navigator.vibrate(p);
 // ================= renderer / scenes
 const vid=$('v'),cvs=$('gl'),R=new THREE.WebGLRenderer({canvas:cvs,antialias:true,alpha:true,powerPreference:'high-performance'});R.setClearColor(0x000000,0);
 R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));R.autoClear=false;
-const MPS={on:false,role:null,code:'',peer:null,id:'h',idx:0,seq:0,name:'',conns:{},remotes:{},alSet:{},alWait:0,sims:null,simIv:null,connected:false,aligned:false,rAligned:false,goSent:false,origin:{x:0,z:0,yaw:0},pend:{},hitId:0,sendT:0};
+const MPS={on:false,role:null,code:'',peer:null,id:'h',idx:0,seq:0,name:'',conns:{},remotes:{},lastSeen:{},mqMap:{},mq:null,mqIv:null,alSet:{},alWait:0,sims:null,simIv:null,connected:false,aligned:false,rAligned:false,goSent:false,origin:{x:0,z:0,yaw:0},pend:{},hitId:0,sendT:0};
 const toS=(x,z)=>{const dx=x-MPS.origin.x,dz=z-MPS.origin.z,c=Math.cos(MPS.origin.yaw),s=Math.sin(MPS.origin.yaw);return [dx*c-dz*s,dx*s+dz*c]};
 const fromS=(sx,sz)=>{const c=Math.cos(MPS.origin.yaw),s=Math.sin(MPS.origin.yaw);return [sx*c+sz*s+MPS.origin.x,-sx*s+sz*c+MPS.origin.z]};
 let skyTex,fogObj,AR=null,xrSession=null,probesOn=false,frameNo=0,BOUND=22;
@@ -481,7 +481,7 @@ function mpStatus(t){$('mpst').textContent=t}
 function sendTo(id,m){const c=MPS.conns[id];if(c&&c.open!==false)try{c.send(m)}catch(_){}}
 // host sends to everyone (or one player). A guest sends only to the host, which relays.
 function mpSend(m,to){m.f=MPS.id;if(to)m.to=to;if(MPS.role==='host'){if(to)sendTo(to,m);else for(const id in MPS.conns)sendTo(id,m)}else sendTo('h',m)}
-function hostIn(m,from){m.f=from;if(m.to){if(m.to===MPS.id)netMsg(m);else sendTo(m.to,m);return}for(const id in MPS.conns)if(id!==from)sendTo(id,m);netMsg(m)}
+function hostIn(m,from){m.f=from;MPS.lastSeen[from]=performance.now();if(m.to){if(m.to===MPS.id)netMsg(m);else sendTo(m.to,m);return}for(const id in MPS.conns)if(id!==from)sendTo(id,m);netMsg(m)}
 function mkRemote(id,name,col){
  const root=new THREE.Group(),ov=new THREE.Group(),add=(m,o,g)=>{m.position.y=o;(g||root).add(m);return m};
  const glass=op=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false});
@@ -524,11 +524,12 @@ function hostHello(c,m){const n=rem().length;if(n>=7){try{c.send({t:'full'})}cat
  if(MPS.on&&state!='menu'&&state!='end'){try{c.send({t:'locked'})}catch(_){}setTimeout(()=>c.close(),400);return}
  const id='p'+(++MPS.seq),used=[PALETTE[0],...rem().map(r=>r.col)],col=PALETTE.find(x=>!used.includes(x))||PALETTE[1],name=uniqueName(m.name);c.__id=id;MPS.conns[id]=c;
  const players=[{id:'h',name:MPS.name,col:PALETTE[0]},...rem().map(r=>({id:r.id,name:r.name,col:r.col}))];ensureRemote(id,name,col);
- try{c.send({t:'welcome',f:'h',id,idx:MPS.seq,col,name,players})}catch(_){}
+ try{c.send({t:'welcome',f:'h',id,idx:MPS.seq,col,name,players,ver:window.__B})}catch(_){}
+ if(m.ver&&window.__B&&m.ver!==window.__B)mpStatus(name+' runs a different version. Ask them to close the tab and open the link again.');
  for(const o in MPS.conns)if(o!==id)sendTo(o,{t:'join',f:'h',id,name,col});MPS.connected=true;mpUi();mpStatus('Players: '+(rem().length+1)+' / 8')}
-function hostLeave(id){const r=MPS.remotes[id],nm=r&&r.name;delete MPS.conns[id];removeRemote(id);for(const o in MPS.conns)sendTo(o,{t:'leave',f:'h',id});if(nm&&MPS.on&&state!='menu'&&state!='end')feed(nm,'LEFT',false);if(!rem().length&&MPS.on&&state!='menu'&&state!='end')endMatch()}
+function hostLeave(id){const r=MPS.remotes[id],nm=r&&r.name;delete MPS.conns[id];for(const k in MPS.mqMap)if(MPS.mqMap[k]===id)delete MPS.mqMap[k];removeRemote(id);for(const o in MPS.conns)sendTo(o,{t:'leave',f:'h',id});if(nm&&MPS.on&&state!='menu'&&state!='end')feed(nm,'LEFT',false);if(!rem().length&&MPS.on&&state!='menu'&&state!='end')endMatch()}
 function netMsg(m){const r=MPS.remotes[m.f];switch(m.t){
- case 'welcome':MPS.id=m.id;MPS.idx=m.idx;MPS.name=m.name;MPS.connected=true;for(const p of m.players)ensureRemote(p.id,p.name,p.col);mpUi();mpStatus('Joined. Waiting for the host. Everyone taps START AR.');break;
+ case 'welcome':if(MPS.id)break;clearTimeout(MPS.joinTimer);clearTimeout(MPS.helloT);MPS.id=m.id;if(m.ver&&window.__B&&m.ver!==window.__B)setTimeout(()=>mpStatus('The host runs a different version. Close this tab, open the link again, and ask the host to do the same.'),50);MPS.idx=m.idx;MPS.name=m.name;MPS.connected=true;for(const p of m.players)ensureRemote(p.id,p.name,p.col);mpUi();mpStatus('Joined. Waiting for the host. Everyone taps START AR.');break;
  case 'join':ensureRemote(m.id,m.name,m.col);mpUi();break;
  case 'leave':{const nm=MPS.remotes[m.id]&&MPS.remotes[m.id].name;removeRemote(m.id);if(nm&&MPS.on&&state!='menu'&&state!='end')feed(nm,'LEFT',false)}break;
  case 'full':mpStatus('Room is full (8 players).');break;
@@ -543,15 +544,36 @@ function netMsg(m){const r=MPS.remotes[m.f];switch(m.t){
  case 'go':if(state=='align')startCount();break}}
 function netTick(dt){MPS.sendT-=dt;if(MPS.on&&MPS.sendT<=0&&(state=='play'||state=='count'||state=='align')){MPS.sendT=.066;const a=toS(P.pos.x,P.pos.z);mpSend({t:'s',p:[a[0],AR?cam.position.y:1.6,a[1]],r:P.yaw-MPS.origin.yaw,hp:P.hp,a:P.dead?0:1,k:P.tags,d:P.deaths})}
  if(MPS.on)for(const r of rem())updRemote(r,dt)}
-function mpClose(){for(const id in MPS.conns){try{MPS.conns[id].close&&MPS.conns[id].close()}catch(_){}}try{MPS.peer&&MPS.peer.destroy()}catch(_){}mpSimStop();for(const id in MPS.remotes)removeRemote(id);MPS.conns={};MPS.peer=null;MPS.connected=false;MPS.id='h';MPS.seq=0;MPS.alSet={}}
+function mpClose(){clearTimeout(MPS.joinTimer);clearTimeout(MPS.helloT);clearInterval(MPS.mqIv);try{MPS.mq&&MPS.mq.end(true)}catch(_){}MPS.mq=null;MPS.mqMap={};MPS.lastSeen={};for(const id in MPS.conns){try{MPS.conns[id].close&&MPS.conns[id].close()}catch(_){}}try{MPS.peer&&MPS.peer.destroy()}catch(_){}mpSimStop();for(const id in MPS.remotes)removeRemote(id);MPS.conns={};MPS.peer=null;MPS.connected=false;MPS.id='h';MPS.seq=0;MPS.alSet={}}
 function mpName(){const n=($('mpName').value||'').trim().toUpperCase().slice(0,10)||'PLAYER';MPS.name=n;save.name=n;persist();return n}
-function mpHost(){mpClose();mpName();MPS.role='host';MPS.id='h';MPS.idx=0;const code=Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');MPS.code=code;mpStatus('Creating room...');
- const p=new Peer('neonarena-'+code);MPS.peer=p;p.on('open',()=>{$('mpcode').textContent=code;MPS.connected=true;mpUi();mpStatus('Share this code. Up to 8 players can join. Everyone taps START AR.')});
- p.on('connection',c=>{c.on('data',m=>{if(m.t==='hello'&&!c.__id){hostHello(c,m);return}if(c.__id)hostIn(m,c.__id)});c.on('close',()=>{if(c.__id)hostLeave(c.__id)})});p.on('error',e=>mpStatus('Network error: '+e.type))}
-function mpJoin(code){code=code.trim().toUpperCase();if(code.length!=4){mpStatus('Enter the 4 letter code');return}mpClose();mpName();MPS.role='guest';mpStatus('Connecting...');const p=new Peer();MPS.peer=p;
- p.on('open',()=>{const c=p.connect('neonarena-'+code,{reliable:true});c.on('open',()=>{MPS.conns.h=c;try{c.send({t:'hello',name:MPS.name})}catch(_){}});c.on('data',netMsg);
-  c.on('close',()=>{mpStatus('The host left the room.');MPS.connected=false;MPS.conns={};if(MPS.on&&state!='menu'&&state!='end')endMatch();mpUi()})});
- p.on('error',e=>mpStatus(e.type=='peer-unavailable'?'No room with that code.':'Network error: '+e.type))}
+const PEERCFG={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]};
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+function loadMqtt(){return new Promise((res,rej)=>{if(window.mqtt)return res(window.mqtt);const sc=document.createElement('script');sc.src='lib/mqtt.min.js?v='+(window.__B||'0');sc.onload=()=>res(window.mqtt);sc.onerror=()=>rej(new Error('relay library'));document.head.appendChild(sc)})}
+async function mqttConnect(){const lib=await loadMqtt();for(const url of BROKERS){try{return await new Promise((res,rej)=>{const cl=lib.connect(url,{clientId:'pw'+Math.random().toString(36).slice(2,10),clean:true,connectTimeout:7000,reconnectPeriod:0});const to=setTimeout(()=>{try{cl.end(true)}catch(_){}rej(new Error('timeout'))},8000);cl.on('connect',()=>{clearTimeout(to);res(cl)});cl.on('error',e=>{clearTimeout(to);try{cl.end(true)}catch(_){}rej(e)})})}catch(_){}}throw new Error('No relay reachable')}
+function mqPub(topic,m){try{MPS.mq&&MPS.mq.publish(topic,JSON.stringify(m))}catch(_){}}
+// host: also listens on the public relay so players behind strict networks can still join
+async function hostMqtt(code){try{const cl=await mqttConnect();MPS.mq=cl;MPS.mqMap={};cl.subscribe('photonwars/'+code+'/h');
+  cl.on('message',(t,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(_){return}const tid=m.ft;if(!tid)return;let id=MPS.mqMap[tid];
+   if(m.t==='hello'&&!id){const c={open:true,mq:true,tid,send:x=>mqPub('photonwars/'+code+'/g/'+tid,x),close:()=>{}};hostHello(c,m);if(c.__id){MPS.mqMap[tid]=c.__id;MPS.lastSeen[c.__id]=performance.now()}return}
+   if(id)hostIn(m,id)});
+  MPS.mqIv=setInterval(()=>{const now=performance.now();for(const id in MPS.conns){const c=MPS.conns[id];if(c.mq){c.send({t:'ping',f:'h'});if(now-(MPS.lastSeen[id]||now)>15000){for(const k in MPS.mqMap)if(MPS.mqMap[k]===id)delete MPS.mqMap[k];hostLeave(id)}}}},3000);
+  MPS.connected=true;mpUi();mpStatus('Share this code. Up to 8 players can join. Everyone taps START AR.')}catch(e){if(!MPS.peerReady)mpStatus('Could not create a room. Check your internet and try again.')}}
+async function guestMqtt(code){const cl=await mqttConnect();MPS.mq=cl;const tid='g'+Math.random().toString(36).slice(2,9);MPS.tid=tid;cl.subscribe('photonwars/'+code+'/g/'+tid);
+ const pub=m=>{m.ft=tid;mqPub('photonwars/'+code+'/h',m)};MPS.conns.h={open:true,mq:true,send:pub,close:()=>{try{cl.end(true)}catch(_){}}};MPS.hostSeen=performance.now();
+ cl.on('message',(t,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(_){return}MPS.hostSeen=performance.now();if(m.t==='ping')return;netMsg(m)});
+ let tries=0;const hello=()=>{if(MPS.id||MPS.role!=='guest'){return}if(tries++>=5){mpStatus('No answer from the host. Check the code, and that the host is on the Play With A Friend screen.');return}pub({t:'hello',name:MPS.name,ver:window.__B});MPS.helloT=setTimeout(hello,2200)};hello();
+ MPS.mqIv=setInterval(()=>{if(MPS.id)pub({t:'ping'});if(MPS.id&&performance.now()-MPS.hostSeen>15000){clearInterval(MPS.mqIv);mpStatus('The host left the room.');MPS.connected=false;MPS.conns={};if(MPS.on&&state!='menu'&&state!='end')endMatch();mpUi()}},3000)}
+function mpHost(){mpClose();mpName();MPS.role='host';MPS.id='h';MPS.idx=0;MPS.peerReady=false;const code=Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');MPS.code=code;$('mpcode').textContent=code;mpStatus('Creating room...');
+ const p=new Peer('neonarena-'+code,{config:PEERCFG});MPS.peer=p;p.on('open',()=>{MPS.peerReady=true;MPS.connected=true;mpUi();mpStatus('Share this code. Up to 8 players can join. Everyone taps START AR.')});
+ p.on('connection',c=>{c.on('data',m=>{if(m.t==='hello'&&!c.__id){hostHello(c,m);return}if(c.__id)hostIn(m,c.__id)});c.on('close',()=>{if(c.__id)hostLeave(c.__id)})});p.on('error',e=>{if(!MPS.mq&&!MPS.peerReady)mpStatus('Direct link unavailable ('+e.type+'). Using the relay...')});
+ hostMqtt(code)}
+function mpJoin(code){code=code.trim().toUpperCase();if(code.length!=4){mpStatus('Enter the 4 letter code');return}mpClose();mpName();MPS.role='guest';MPS.id=null;MPS.relay=false;MPS.joinCode=code;mpStatus('Connecting...');
+ const goRelay=why=>{if(MPS.id||MPS.relay||MPS.role!=='guest')return;MPS.relay=true;mpStatus('Direct link failed ('+why+'). Trying the relay...');guestMqtt(code).catch(()=>mpStatus('Could not connect. Check the code, your internet, and that the host is on the Play With A Friend screen.'))};
+ if(/relayonly/.test(location.search)){goRelay('forced');return}
+ const p=new Peer(undefined,{config:PEERCFG});MPS.peer=p;
+ p.on('open',()=>{const c=p.connect('neonarena-'+code,{reliable:true});c.on('open',()=>{if(MPS.relay){c.close();return}MPS.conns.h=c;try{c.send({t:'hello',name:MPS.name,ver:window.__B})}catch(_){}});c.on('data',netMsg);
+  c.on('close',()=>{if(MPS.relay)return;mpStatus('The host left the room.');MPS.connected=false;MPS.conns={};if(MPS.on&&state!='menu'&&state!='end')endMatch();mpUi()})});
+ p.on('error',e=>goRelay(e.type));MPS.joinTimer=setTimeout(()=>goRelay('timeout'),9000)}
 function mpUi(){const list=[{name:MPS.name||'YOU',col:PALETTE[0],me:1},...rem()];$('mplist').innerHTML=MPS.connected?list.map(p=>'<span style="display:inline-block;margin:2px 4px;padding:3px 10px;border-radius:10px;border:2px solid #'+(p.col||0).toString(16).padStart(6,'0')+';font-size:12px;font-weight:700">'+p.name+(p.me?' (you)':'')+'</span>').join(''):'';
  $('mpstart').style.display=MPS.connected?'flex':'none';if(MPS.connected)setTimeout(()=>$('mpstart').scrollIntoView({block:'center'}),50)}
 function startMP(kind){MPS.on=true;MPS.hitId=0;MPS.pend={};mpName();show('mp',false);if(kind=='ar')startAR(xrOK&&!/lite/.test(location.search)?'xr':'lite');else startMatch()}
@@ -610,7 +632,7 @@ function buildCards(){const t=new THREE.WebGLRenderer({alpha:true,antialias:true
   el.onclick=()=>{save.w=i;persist();document.querySelectorAll('.card').forEach((x,j)=>x.classList.toggle('sel',j==i))};$('cards').appendChild(el)});t.dispose()}
 $('sens').value=save.sens;$('auto').checked=save.auto;$('mute').checked=save.mute;
 $('sens').oninput=e=>{save.sens=+e.target.value;persist()};$('auto').onchange=e=>{save.auto=e.target.checked;persist()};$('mute').onchange=e=>{save.mute=e.target.checked;persist()};
-menuInfo();
+menuInfo();$('ver').textContent='build '+String(window.__B||'dev').slice(-6);
 let xrOK=false;(navigator.xr?.isSessionSupported?.('immersive-ar')||Promise.resolve(false)).then(ok=>{xrOK=!!ok;$('playAR').textContent=ok?'PLAY AR':'PLAY AR LITE';$('arnote').textContent=ok?'Real AR: your room is the arena. Hide behind real walls and peek out.':'Full AR needs Android Chrome with Google Play Services for AR. AR Lite uses camera + gyro (no wall hiding).'}).catch(()=>{});
 $('playAR').onclick=()=>startAR(xrOK&&!/lite/.test(location.search)?'xr':'lite');
 loadAssets().then(()=>{buildCards();$('load').style.display='none';R.setAnimationLoop(frame)}).catch(e=>{$('load').textContent='Load error: '+e.message;console.error(e)});

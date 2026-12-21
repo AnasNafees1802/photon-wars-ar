@@ -76,7 +76,7 @@ table{border-collapse:collapse;font-size:15px;min-width:300px}td,th{padding:5px 
 <div id="joy"><i></i></div>
 <div class="ov" id="pause"><h1>PAUSED</h1><button class="btn" id="resume">RESUME</button><button class="btn alt" id="quit">QUIT MATCH</button></div></div>
 <div class="ov show" id="menu">
- <h1>PHOTON <b>WARS</b></h1><div id="rank" style="color:#ffd84a;font-weight:800"></div>
+ <h1>PHOTON <b>WARS</b></h1><div id="rank" style="color:#ffd84a;font-weight:800"></div><div id="ver" style="font-size:10px;color:#4e6aa8"></div>
  <p style="margin:0;color:#9fc9ff;font-size:13px;max-width:460px">Real-room laser tag with a friend. Tap FIRE to shoot. Walls block shots. Pick your blaster:</p>
  <div class="cards" id="cards"></div>
  <div class="row"><label>Look speed <input type="range" id="sens" min="40" max="200" value="100"></label><label><input type="checkbox" id="auto" checked> Auto fire on target</label><label><input type="checkbox" id="mute"> Mute</label></div>
@@ -90,7 +90,7 @@ table{border-collapse:collapse;font-size:15px;min-width:300px}td,th{padding:5px 
 <div id="rot">Rotate your phone to landscape</div>
 <div id="load">LOADING ARENA...</div><script>setTimeout(function(){var l=document.getElementById("load");if(l&&l.style.display!="none")l.textContent="Still loading... slow connection. Keep this page open."},15000)</script>
 
-<script src="lib/peerjs.min.js?v=1797786064"></script>
-<script>window.__B='1797786064';(function(){var t=0;function chk(){fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==window.__B&&(!window.__menu||window.__menu())){if(t++<3||true)location.replace(location.pathname+'?r='+j.v)}}).catch(function(){})}setInterval(chk,15000);setTimeout(chk,1500)})()</script>
-<script type="module" src="dist/game.js?v=1797786064"></script>
+<script src="lib/peerjs.min.js?v=1797841215"></script>
+<script>window.__B='1797841215';(function(){var t=0;function chk(){fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==window.__B&&(!window.__menu||window.__menu())){if(t++<3||true)location.replace(location.pathname+'?r='+j.v)}}).catch(function(){})}setInterval(chk,15000);setTimeout(chk,1500)})()</script>
+<script type="module" src="dist/game.js?v=1797841215"></script>
 </body></html>
